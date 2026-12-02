@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Ticket #{{ ticket.id }}{% endblock %}
+
+{% block head %}
+<style>
+  .campo { margin-bottom: 14px; }
+  .campo label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .campo input, .campo textarea, .campo select { width: 100%; box-sizing: border-box; }
+  .botones { display: flex; gap: 8px; margin-top: 16px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<h2>Editar Ticket #{{ ticket.id }}</h2>
+<p style="font-size: 13px; color: #666;">Creado el {{ ticket.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</p>
+
+<form action="{{ url_for('detalle', id=ticket.id) }}" method="POST">
+  <div class="campo">
+    <label for="usuario_solicitante">Solicitante</label>
+    <input type="text" id="usuario_solicitante" name="usuario_solicitante" value="{{ ticket.usuario_solicitante }}" required>
+  </div>
+
+  <div class="campo">
+    <label for="descripcion_fallo">Descripción del fallo</label>
+    <textarea id="descripcion_fallo" name="descripcion_fallo" rows="3" required>{{ ticket.descripcion_fallo }}</textarea>
+  </div>
+
+  <div class="campo">
+    <label for="prioridad">Prioridad</label>
+    <select id="prioridad" name="prioridad">
+      {% for p in prioridades %}
+        <option value="{{ p }}" {% if ticket.prioridad == p %}selected{% endif %}>{{ p }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="estado">Estado</label>
+    <select id="estado" name="estado">
+      {% for e in estados %}
+        <option value="{{ e }}" {% if ticket.estado == e %}selected{% endif %}>{{ e }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="botones">
+    <button type="submit">Guardar</button>
+    <a href="{{ url_for('lista') }}" class="btn btn-sec">Volver</a>
+  </div>
+</form>
+</div>
+{% endblock %}

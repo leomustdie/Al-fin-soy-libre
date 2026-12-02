@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block head %}
+<style>
+  .fila-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .fila-form input[type="text"] { flex: 1; min-width: 180px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    border-bottom: 1px solid #e5e5e5;
+    padding: 10px 8px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  th { background: #f8f9fa; color: #444; font-weight: 600; }
+  .acciones { display: flex; gap: 6px; align-items: center; }
+  .acciones form { margin: 0; }
+  td.nowrap { white-space: nowrap; }
+  .tag {
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid #dcdcdc;
+    background: #f5f6f8;
+    color: #222;
+  }
+  .prio-Alta { border-color: #2e1a6b; color: #2e1a6b; }
+  .prio-Media { color: #222; }
+  .prio-Baja { color: #555; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+<h2>Nuevo Ticket</h2>
+<form action="{{ url_for('nuevo') }}" method="POST" class="fila-form">
+  <input type="text" name="usuario_solicitante" placeholder="Alumno o profesor" required>
+  <input type="text" name="descripcion_fallo" placeholder="Descripción del fallo" required>
+  <select name="prioridad">
+    {% for p in prioridades %}
+      <option value="{{ p }}" {% if p == 'Media' %}selected{% endif %}>{{ p }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Agregar</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Listado de Tickets</h2>
+<form action="{{ url_for('lista') }}" method="GET" class="fila-form">
+  <input type="text" name="solicitante" placeholder="Buscar por solicitante..." value="{{ solicitante }}">
+  <select name="estado">
+    <option value="">Todos los estados</option>
+    {% for e in estados %}
+      <option value="{{ e }}" {% if estado == e %}selected{% endif %}>{{ e }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Buscar</button>
+  {% if solicitante or estado %}
+    <a href="{{ url_for('lista') }}" class="btn btn-sec">Limpiar</a>
+  {% endif %}
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Solicitante</th>
+      <th>Fallo</th>
+      <th>Prioridad</th>
+      <th>Estado</th>
+      <th>Fecha</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in tickets %}
+    <tr>
+      <td>#{{ t.id }}</td>
+      <td>{{ t.usuario_solicitante }}</td>
+      <td>{{ t.descripcion_fallo }}</td>
+      <td><span class="tag prio-{{ t.prioridad }}">{{ t.prioridad }}</span></td>
+      <td>
+        <form action="{{ url_for('cambiar_estado', id=t.id) }}" method="POST">
+          <select name="estado" onchange="this.form.submit()">
+            {% for e in estados %}
+              <option value="{{ e }}" {% if t.estado == e %}selected{% endif %}>{{ e }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </td>
+      <td class="nowrap">{{ t.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</td>
+      <td>
+        <div class="acciones">
+        <a href="{{ url_for('detalle', id=t.id) }}" class="btn">Editar</a>
+        <form action="{{ url_for('eliminar', id=t.id) }}" method="POST" onsubmit="return confirm('¿Eliminar ticket #{{ t.id }}?');">
+          <button type="submit" class="btn-del">Eliminar</button>
+        </form>
+        </div>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="7" style="text-align: center; color: #777; padding: 20px;">No hay tickets registrados.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
